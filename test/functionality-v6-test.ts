@@ -311,7 +311,7 @@ describe('v6', () => {
     });
 
     it('gets the correct type', () => {
-      topic.getType().should.equal('Global unicast');
+      topic.getType().should.equal('Reserved');
 
       topic.isTeredo().should.equal(false);
       topic.isLoopback().should.equal(false);
@@ -1976,6 +1976,18 @@ describe('v6', () => {
       it('labels IPv4-mapped addresses', () => {
         should.equal(new Address6('::ffff:127.0.0.1').getType(), 'IPv4-mapped');
         should.equal(new Address6('::ffff:8.8.8.8').getType(), 'IPv4-mapped');
+      });
+
+      it('labels IPv4-translated addresses', () => {
+        should.equal(new Address6('::ffff:0:127.0.0.1').getType(), 'IPv4-translated');
+        should.equal(new Address6('::ffff:0:7f00:1').getType(), 'IPv4-translated');
+      });
+
+      it('labels only 2000::/3 as global unicast', () => {
+        should.equal(new Address6('2400:cb00::1').getType(), 'Global unicast');
+        should.equal(new Address6('4000::1').getType(), 'Reserved');
+        should.equal(new Address6('1::').getType(), 'Reserved');
+        should.equal(new Address6('e000::1').getType(), 'Reserved');
       });
     });
 

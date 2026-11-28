@@ -623,7 +623,9 @@ export class Address6 {
   }
 
   /**
-   * Return the type of the address
+   * Return the type of the address. An address in no named range is
+   * `Global unicast` inside `2000::/3` and `Reserved` outside it, matching the
+   * [IANA IPv6 Address Space Registry](https://www.iana.org/assignments/ipv6-address-space/).
    * @returns {String}
    */
   getType(): string {
@@ -634,7 +636,7 @@ export class Address6 {
       }
     }
 
-    return 'Global unicast';
+    return this.isHostInSubnet(GLOBAL_UNICAST_SUBNET) ? 'Global unicast' : 'Reserved';
   }
 
   /**

@@ -44,6 +44,7 @@ export const TYPES: { [key: string]: string | undefined } = {
   '::/128': 'Unspecified',
   '::1/128': 'Loopback',
   '::ffff:0:0/96': 'IPv4-mapped',
+  '::ffff:0:0:0/96': 'IPv4-translated',
   'ff00::/8': 'Multicast',
   'fe80::/10': 'Link-local unicast',
   'fc00::/7': 'Unique local',
