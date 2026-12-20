@@ -63,7 +63,14 @@
   "overrides": {
     "diff": "^8.0.3",
     "serialize-javascript": "^7.0.5",
-    "@eslint/plugin-kit": "^0.7.1"
+    "@eslint/plugin-kit": "^0.7.1",
+    "glob@13": "^14.0.6",
+    "mocha": {
+      "minimatch": "^11.0.8"
+    },
+    "test-exclude": {
+      "minimatch": "^11.0.8"
+    }
   },
   "devDependencies": {
     "@types/chai": "^5.2.3",
