@@ -8,6 +8,9 @@ on:
 jobs:
   release:
     runs-on: ubuntu-latest
+    # The npm environment requires a maintainer's approval before this job
+    # runs, and npm's trusted-publisher config accepts only this environment.
+    environment: npm
     permissions:
       contents: write
       id-token: write
