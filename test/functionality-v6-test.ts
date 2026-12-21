@@ -1854,6 +1854,17 @@ describe('v6', () => {
     });
 
     describe('isDocumentation', () => {
+      it('recognizes all three TEST-NET ranges in mapped and NAT64 well-known addresses', () => {
+        for (const prefix of ['::ffff:', '64:ff9b::']) {
+          for (const ip of ['192.0.2.1', '198.51.100.1', '203.0.113.1']) {
+            const address = new Address6(prefix + ip);
+            should.equal(address.isDocumentation(), true, address.address);
+            should.equal(address.isGlobal(), false, address.address);
+          }
+          should.equal(new Address6(`${prefix}8.8.8.8`).isDocumentation(), false);
+        }
+      });
+
       it('detects 2001:db8::/32 and 3fff::/20 (RFC 9637)', () => {
         notationsToAddresseses([
           '2001:db8::1',

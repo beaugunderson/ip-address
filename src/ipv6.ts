@@ -1364,7 +1364,8 @@ export class Address6 {
    * embedded address as an {@link Address4}; otherwise return null.
    *
    * The special-property checks (`isLoopback`, `isLinkLocal`, `isMulticast`,
-   * `isUnspecified`, `isPrivate`, `isCGNAT`, `isBroadcast`) call this first and
+   * `isUnspecified`, `isPrivate`, `isCGNAT`, `isBroadcast`, `isDocumentation`,
+   * `isBenchmarking`, `isGlobal`) call this first and
    * delegate to the embedded {@link Address4} when present, so a literal such as
    * `::ffff:127.0.0.1` is classified by what it actually reaches (loopback)
    * rather than by its IPv6 wrapper (which `getType()` reports as IPv4-mapped).
@@ -1494,10 +1495,18 @@ export class Address6 {
   }
 
   /**
-   * Returns true if the address is in the documentation prefix `2001:db8::/32` ([RFC 3849](https://datatracker.ietf.org/doc/html/rfc3849)).
+   * Returns true for the IPv6 documentation prefixes `2001:db8::/32`
+   * ([RFC 3849](https://datatracker.ietf.org/doc/html/rfc3849)) and `3fff::/20`
+   * ([RFC 9637](https://datatracker.ietf.org/doc/html/rfc9637)). IPv4-mapped
+   * and NAT64 well-known addresses are checked against the IPv4 TEST-NET ranges.
    * @returns {boolean}
    */
   isDocumentation(): boolean {
+    const embedded = this.embeddedIPv4();
+    if (embedded) {
+      return embedded.isDocumentation();
+    }
+
     return DOCUMENTATION_SUBNETS.some((subnet) => this.isHostInSubnet(subnet));
   }
 
