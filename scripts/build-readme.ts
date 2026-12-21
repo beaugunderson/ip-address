@@ -7,7 +7,6 @@ import * as TypeDoc from 'typedoc';
 const ROOT = path.resolve(__dirname, '..');
 const TEMPLATE_PATH = path.join(ROOT, 'scripts/readme-template.md');
 const README_PATH = path.join(ROOT, 'README.md');
-const ENTRY_POINTS = [path.join(ROOT, 'src/ip-address.ts')];
 const REPO_BLOB_BASE = 'https://github.com/beaugunderson/ip-address/blob/main';
 
 const START_MARKER = '<!-- API:START -->';
@@ -201,8 +200,9 @@ function renderClass(cls: TypeDoc.DeclarationReflection): string {
 }
 
 async function main() {
+  // Let TypeDoc map package.json's main back to its TypeScript source.
+  // Explicit entry points use a glob API removed in minimatch 11.
   const app = await TypeDoc.Application.bootstrapWithPlugins({
-    entryPoints: ENTRY_POINTS,
     tsconfig: path.join(ROOT, 'tsconfig.json'),
     excludePrivate: true,
     excludeInternal: true,
@@ -219,6 +219,8 @@ async function main() {
   const classes = (project.children ?? [])
     .filter((c) => c.kind === TypeDoc.ReflectionKind.Class)
     .sort((a, b) => CLASS_ORDER.indexOf(a.name) - CLASS_ORDER.indexOf(b.name));
+
+  if (!classes.length) throw new Error('TypeDoc found no exported classes in the package.');
 
   const sections: string[] = [];
   for (const cls of classes) {
