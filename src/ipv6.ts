@@ -1563,16 +1563,21 @@ export class Address6 {
   /**
    * Returns the address as an HTTP URL with the host bracketed, e.g.
    * `http://[2001:db8::1]/`. If `optionalPort` is provided it is appended,
-   * e.g. `http://[2001:db8::1]:8080/`.
+   * e.g. `http://[2001:db8::1]:8080/`. Throws `AddressError` unless the
+   * supplied port is an integer from 0 to 65535 or a string of ASCII decimal
+   * digits representing a value in that range.
    */
   href(optionalPort?: number | string): string {
-    if (optionalPort === undefined) {
-      optionalPort = '';
-    } else {
-      optionalPort = `:${optionalPort}`;
+    let suffix = '';
+    if (optionalPort !== undefined) {
+      const port = typeof optionalPort === 'number' ? String(optionalPort) : optionalPort;
+      if (typeof port !== 'string' || !/^[0-9]+$/.test(port) || Number(port) > 65535) {
+        throw new AddressError('Port must be a decimal integer from 0 to 65535.');
+      }
+      suffix = `:${port}`;
     }
 
-    return `http://[${this.correctForm()}]${optionalPort}/`;
+    return `http://[${this.correctForm()}]${suffix}/`;
   }
 
   /**

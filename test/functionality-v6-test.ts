@@ -1333,6 +1333,36 @@ describe('v6', () => {
         topic.href().should.equal('http://[2001:4860:4001:803::1011]/');
         topic.href(8080).should.equal('http://[2001:4860:4001:803::1011]:8080/');
       });
+
+      it('accepts both port boundaries and preserves decimal strings', () => {
+        for (const port of [0, '0', '0080', 65535, '65535']) {
+          topic.href(port).should.equal(`http://[2001:4860:4001:803::1011]:${port}/`);
+        }
+      });
+
+      it('rejects invalid ports and extra URL or HTML content', () => {
+        for (const port of [
+          -1,
+          65536,
+          1.5,
+          NaN,
+          Infinity,
+          '',
+          '65536',
+          '-1',
+          '+80',
+          '80.0',
+          '1e2',
+          '0x50',
+          ' 80',
+          '80\n',
+          '８０',
+          '80/path',
+          '80"marker',
+        ]) {
+          should.Throw(() => topic.href(port), AddressError, /port/i, String(port));
+        }
+      });
     });
 
     describe('link', () => {
